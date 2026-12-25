@@ -1,0 +1,495 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MikroTik Course: Part 1</title>
+<style>
+:root{color-scheme:light;--bg:#eef3fa;--card:#fff;--ink:#14213d;--a:#1d4e89;--line:#cfdcee;--ok:#d9f5e3;--no:#fde0e0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1220;--card:#131e33;--ink:#e6edf8;--a:#7cb2f0;--line:#2b3b59;--ok:#123d27;--no:#4a1d22}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:14px}
+header{background:linear-gradient(135deg,#0b2545,#1d4e89);color:#fff;border-radius:18px;padding:20px;text-align:center}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+button.on,.go{background:#1d4e89;color:#fff;border-color:#1d4e89}
+.c{background:var(--card);border-radius:14px;padding:14px;margin:12px 0;border:1px solid var(--line)}
+h2,h3{color:var(--a);margin:.6em 0 .3em}
+label{display:block;border:2px solid var(--line);border-radius:10px;padding:7px 10px;margin:6px 0}
+input[type=text],input[type=password]{font:inherit;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.ok{background:var(--ok)!important}.no{background:var(--no)!important}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{flex:1}
+.slot{flex:1;min-height:44px}.chip{margin:4px}
+code{color:var(--a)}
+.hero{background:linear-gradient(160deg,#022c22,#065f46 55%,#0f766e);color:#fff;border-radius:24px;padding:24px 18px;text-align:center}
+.hero h1{margin:4px 0}.hero ol{list-style:none;padding:0;margin:16px 0 0}
+.hero li{background:hsl(calc(95 + var(--n)*6) 65% calc(86% - var(--n)*1.5%));color:#022c22;font-weight:700;border-radius:10px;margin:5px auto;padding:4px 10px;width:calc(70% + var(--n)*2.2%);text-align:center}
+.w{display:block;width:100%;box-sizing:border-box;margin:8px 0}
+.home button{border-color:#047857;margin:4px 0}.home .go{display:block;width:100%;padding:13px;background:linear-gradient(120deg,#047857,#0f766e);font-weight:700}
+.home .c{border-top:4px solid #047857}
+</style></head><body><main>
+<header><h1>MikroTik Course</h1><p>Basic থেকে Intermediate · Interview প্রস্তুতি (RouterOS v7)</p></header><nav hidden></nav><div id="app"></div></main>
+<script>
+const T=[
+{t:"MikroTik পরিচিতি",n:["MikroTik Latvia-র প্রতিষ্ঠান। RouterOS হলো Linux-ভিত্তিক OS, RouterBOARD হলো hardware।","CCR = Cloud Core Router, CRS = Cloud Router Switch, CHR = virtual machine-এর RouterOS।","License Level (L0-L6) ঠিক করে feature ও সীমা। L0 = 24 ঘণ্টার trial, L6 = সর্বোচ্চ। CHR-এর license আলাদা, speed-ভিত্তিক।"],
+m:["RouterOS ও RouterBOARD-এর পার্থক্য কী?|RouterOS software, RouterBOARD hardware|RouterOS hardware, RouterBOARD software|দুটোই software|দুটোই hardware","VMware-এ MikroTik চালাতে কোনটি সবচেয়ে উপযুক্ত?|CHR|CRS|CCR|SwOS","RouterOS কোন kernel-এর উপর তৈরি?|Linux|FreeBSD|Windows NT|Cisco IOS","Full trial (L0) কতক্ষণ চলে?|24 ঘণ্টা|7 দিন|30 দিন|1 বছর","সর্বোচ্চ RouterOS license level কোনটি?|L6|L5|L4|L7","প্রধানত switching-এর জন্য কোন series?|CRS|CCR|hAP|LHG","ISP core-এ বেশি throughput-এর জন্য কোনটি?|CCR|hAP lite|cAP|mAP","CHR-এর free license-এ মূল সীমা কী?|প্রতি interface-এ 1 Mbps upload|শুধু 1টি interface|Firewall বন্ধ|24 ঘণ্টা পর বন্ধ","Router-এর RouterOS version ও board name দেখার command?|/system resource print|/ip address print|/interface print|/user print","SwOS কী?|কিছু MikroTik switch-এর সরল OS|Router-এর firewall|WinBox-এর নতুন নাম|DHCP service"],
+f:["MikroTik-এর operating system-এর নাম ___।|routeros/router os","CHR-এর পূর্ণরূপ Cloud Hosted ___।|router","MikroTik কোন দেশের প্রতিষ্ঠান? ___|latvia/লাটভিয়া","CRS-এর পূর্ণরূপ Cloud Router ___।|switch","Trial license-এর level ___ (সংখ্যা)।|0/l0"],
+d:["RouterOS=Operating system","RouterBOARD=Hardware","CHR=Virtual router","CCR=High-performance router","CRS=Switch series"]},
+{t:"Access ও প্রাথমিক Setup",n:["Access: WinBox (8291), WebFig, SSH (22), Telnet, Serial। MAC address দিয়ে WinBox IP ছাড়াই চলে (একই Layer 2)।","সাধারণ default IP 192.168.88.1, user admin। নতুন device-এ sticker-এ password থাকতে পারে।","Safe Mode (Ctrl+X): connection কেটে গেলে পরিবর্তন ফিরে যায়। অপ্রয়োজনীয় service বন্ধ রাখো।"],
+m:["Router-এ IP নেই। কীভাবে ঢুকবে?|WinBox দিয়ে MAC address-এ|SSH দিয়ে|WebFig দিয়ে|Ping দিয়ে","Remote-এ firewall বদলাতে গিয়ে lock হওয়া এড়াতে?|Safe Mode|Torch|Netwatch|Reboot","WinBox-এর default port?|8291|8728|8080|22","অনিরাপদ (plain text) access কোনটি?|Telnet|SSH|WinBox|HTTPS","অব্যবহৃত service বন্ধ করবে কোথায়?|/ip service|/system package|/ip pool|/interface list","WinBox access শুধু LAN থেকে দিতে service-এ কী set করবে?|address (allowed subnet)|mtu|comment|distance","শুধু দেখার অনুমতির user group?|read|write|full|admin","Configuration মুছে নতুন করে শুরু করার command?|/system reset-configuration|/system reboot|/export|/system shutdown","MAC WinBox কোথায় কাজ করে?|একই Layer 2 network-এ|Internet-এর যেকোনো জায়গায়|শুধু VPN ছাড়া WAN-এ|অন্য subnet-এ router পেরিয়ে","Password ভুলে গেছ, backup নেই। বাস্তব সমাধান?|Reset/Netinstall করে নতুন config|WinBox থেকে password পড়া|Ping flood|DNS flush"],
+f:["SSH-এর default port ___।|22","Safe Mode চালুর shortcut Ctrl + ___।|x","Default username ___।|admin","Browser দিয়ে configure করার interface-এর নাম ___।|webfig","নতুন user যোগ: /___ add|user"],
+d:["WinBox=8291","SSH=22","Telnet=23","HTTP (WebFig)=80","API=8728"]},
+{t:"IP Addressing ও Internet",n:["IP বসানো: <code>/ip address add address=192.168.10.1/24 interface=ether2</code>","Default route: <code>/ip route add dst-address=0.0.0.0/0 gateway=ISP_IP</code>","DNS: <code>/ip dns set servers=8.8.8.8 allow-remote-requests=yes</code>। WAN থেকে port 53 অবশ্যই firewall-এ বন্ধ রাখো।","Private LAN থেকে internet-এ NAT (masquerade) লাগে।"],
+m:["Router থেকে 8.8.8.8 ping হয়, LAN PC থেকে হয় না। প্রথমে কী দেখবে?|Masquerade NAT rule|Router-এর নাম|NTP client|License level","IP দিয়ে ping হয়, domain name দিয়ে হয় না। সমস্যা কোথায়?|DNS|Default route|Cable|ARP","Default route-এর dst-address?|0.0.0.0/0|255.255.255.255/32|127.0.0.0/8|192.168.88.0/24","allow-remote-requests=yes করলে কী হয়?|Router client-দের DNS cache server হয়|Remote WinBox খোলে|DHCP চালু হয়|NAT চালু হয়","WAN থেকে DNS খোলা রাখলে ঝুঁকি?|Open resolver হয়ে DDoS-এ ব্যবহার হওয়া|IP পরিবর্তন|License বাতিল|VLAN মুছে যাওয়া","Route table-এ DAC কী বোঝায়?|Dynamic, Active, Connected|Default Access Control|DHCP Address Client|Disabled And Closed","Gateway জীবিত কিনা যাচাই করে কোন option?|check-gateway=ping|arp=disabled|mtu=1500|scope=0","ISP DHCP দিলে WAN-এ কী দেবে?|DHCP Client|DHCP Server|IP Pool|DHCP Relay","ether2 bridge-এর port। IP কোথায় বসানো উচিত?|Bridge interface-এ|ether2-তে|সব port-এ আলাদা|WAN-এ","একই subnet দুই interface-এ দিলে?|Routing অনিশ্চিত/সমস্যাযুক্ত হয়|Speed দ্বিগুণ হয়|স্বয়ংক্রিয় bonding হয়|VLAN তৈরি হয়"],
+f:["Default route-এর prefix length /___।|0","IP বসানোর menu: /ip ___|address","DNS-এর port ___।|53","Private IP থেকে internet-এ যেতে ___ দরকার।|nat/masquerade","/24 subnet-এ ব্যবহারযোগ্য host ___।|254"],
+d:["IP address=/ip address","Default route=/ip route","DNS server=/ip dns","Masquerade=/ip firewall nat","ISP থেকে auto IP=/ip dhcp-client"]},
+{t:"DHCP",n:["DHCP প্রক্রিয়া DORA: Discover, Offer, Request, Acknowledge। Server UDP 67, client 68।","সহজ setup: <code>/ip dhcp-server setup</code>। অংশ: IP pool, server, network (gateway, DNS)।","নির্দিষ্ট device-কে একই IP দিতে lease → Make Static।"],
+m:["DORA-র সঠিক ক্রম?|Discover, Offer, Request, Acknowledge|Discover, Request, Offer, Acknowledge|Request, Offer, Discover, Acknowledge|Offer, Discover, Request, Acknowledge","PC 169.254.x.x পেল। অর্থ?|DHCP server থেকে IP পায়নি|DNS ভুল|NAT নেই|Internet বেশি ধীর","Printer সবসময় একই IP পাবে কীভাবে?|Static lease|Lease time 1 মিনিট|Pool মুছে|DHCP client চালু","Client IP পেল, কিন্তু অন্য network-এ যেতে পারে না। DHCP network-এ কী দেখবে?|gateway|lease-time|server name|comment","ether3 bridge-এর port। DHCP server বসবে কোথায়?|Bridge-এ|ether3-এ|WAN-এ|যেকোনো port-এ","Pool-এর সব IP শেষ হলে?|নতুন client IP পায় না|পুরোনো সবাই বিচ্ছিন্ন হয়|Router reboot হয়|NAT বন্ধ হয়","ভিন্ন subnet-এর server থেকে DHCP আনতে?|DHCP Relay|Masquerade|STP|Netwatch","বহু অস্থায়ী user-এর Wi-Fi-তে lease time কেমন?|ছোট|খুব বড়|অসীম|Lease লাগে না","অননুমোদিত (rogue) DHCP server ঠেকাতে bridge-এ?|DHCP Snooping|Fasttrack|Torch|PCQ","Static IP বসিয়ে কেউ যেন চলতে না পারে?|arp=reply-only ও DHCP add-arp=yes|lease-time বাড়ানো|DNS বন্ধ|MTU কমানো"],
+f:["DORA-র O মানে ___।|offer","DHCP server port UDP ___।|67","DHCP client port UDP ___।|68","IP-র পরিসর রাখা হয় IP ___-এ।|pool","Lease স্থায়ী করার button: Make ___|static"],
+d:["Discover=Client server খোঁজে","Offer=Server IP প্রস্তাব করে","Request=Client সেই IP চায়","Acknowledge=Server নিশ্চিত করে","Pool=IP-র পরিসর"]},
+{t:"NAT",n:["srcnat: বের হওয়া traffic-এর source বদলায়। dstnat: ঢোকা traffic-এর destination বদলায়।","<code>/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade</code>"],
+m:["Public IP বদলায় এমন link-এ কোন action?|masquerade|dst-nat|accept|redirect","LAN-এর web server বাইরে থেকে দেখাতে?|dstnat chain-এ dst-nat|srcnat-এ masquerade|filter-এ drop|raw-এ notrack","Static public IP-তে masquerade-এর বদলে?|src-nat|netmap ছাড়া কিছু নয়|drop|passthrough","LAN থেকে public IP দিয়ে নিজের server খুলছে না। কী লাগবে?|Hairpin NAT|DHCP Relay|STP|PCQ","dst-nat-এ ভেতরের server-এর IP কোথায় লিখবে?|to-addresses|src-address|gateway|pref-src","Client-এর DNS জোর করে router-এ আনতে?|action=redirect|action=masquerade|action=reject|action=log","masquerade-এ out-interface না দিলে ঝুঁকি?|অপ্রয়োজনীয় traffic-ও NAT হয়|Router বন্ধ হয়|DHCP থেমে যায়|MAC বদলায়","Port forward-এর পরও কাজ করছে না। কোনটি যাচাই করবে?|Forward filter rule ও server-এর gateway|Router identity|NTP|Bridge priority","NAT rule কোন ক্রমে কাজ করে?|উপর থেকে, প্রথম match|নিচ থেকে|এলোমেলো|সবগুলো একসাথে","ISP-ও NAT (CGNAT) করলে port forwarding?|বাইরে থেকে সরাসরি কাজ করে না|আরও দ্রুত হয়|স্বয়ংক্রিয় হয়|শুধু UDP বন্ধ"],
+f:["Source NAT-এর chain ___।|srcnat","Port forwarding-এর chain ___।|dstnat","Dynamic IP-র জন্য action ___।|masquerade","ভেতরের port লেখা হয় to-___ ঘরে।|ports","NAT menu: /ip firewall ___|nat"],
+d:["srcnat=Source বদল","dstnat=Destination বদল","masquerade=Dynamic public IP","redirect=Router-এর নিজের port","Hairpin=LAN থেকে public IP-তে access"]},
+{t:"Bridge ও Switching",n:["Bridge একাধিক port-কে একই Layer 2 network বানায়।","RSTP loop ঠেকায়। Hardware offload থাকলে switching CPU-র বদলে switch chip করে।"],
+m:["Bridge কোন Layer-এ কাজ করে?|Layer 2|Layer 3|Layer 4|Layer 7","দুই cable-এ loop হলে কী হয়?|Broadcast storm|IP বাড়ে|NAT বন্ধ|License বাতিল","Loop ঠেকায় কোনটি?|RSTP|DHCP|ARP|NTP","Root bridge কে হয়?|সবচেয়ে কম priority|সবচেয়ে বেশি priority|সর্বোচ্চ IP|সর্বশেষ চালু","Hardware offloading-এর লাভ?|CPU-র চাপ কমে|IP বাড়ে|Encryption হয়|Range বাড়ে","Bridge-এর MAC table দেখার menu?|/interface bridge host|/ip arp|/ip route|/ip pool","LAN-এর কয়েক port-এ এক subnet চাই। কী করবে?|Bridge-এ port যোগ, IP bridge-এ|প্রতি port-এ একই IP|NAT|VPN","WAN port LAN bridge-এ রাখলে?|ISP ও LAN এক network হয়ে ঝুঁকি|Speed দ্বিগুণ|Firewall শক্ত হয়|কিছুই না","দুই port জুড়ে bandwidth ও backup পেতে?|Bonding|Masquerade|Torch|Proxy ARP","RSTP, STP-এর তুলনায়?|দ্রুত converge করে|ধীর|Loop ঠেকায় না|Layer 3-এর"],
+f:["Loop ঠেকানোর protocol R___।|stp","Bridge চেনে ___ address দিয়ে।|mac","Port যোগ: /interface bridge ___ add|port","কম priority-র switch হয় ___ bridge।|root","অজানা unicast সব port-এ ___ হয়।|flood/ফ্লাড"],
+d:["Bridge=এক Layer 2 network","RSTP=Loop বন্ধ","Bonding=Link একত্র করা","hw offload=Switch chip-এ কাজ","Host table=শেখা MAC"]},
+{t:"Backup ও Maintenance",n:["<code>.backup</code> binary, একই device-এ ফেরানোর জন্য। <code>.rsc</code> export পড়া ও অন্য router-এ নেওয়া যায়।","Upgrade-এর আগে backup নাও।"],
+m:["Backup ও Export-এর পার্থক্য?|Backup binary, export text script|দুটোই text|Export binary|কোনো পার্থক্য নেই","অন্য model-এ config নিতে ভালো?|Export (.rsc) দেখে import|.backup restore|Screenshot|Netwatch","Text config নেওয়ার command?|/export file=cfg|/system reboot|/ip print|/log print",".rsc চালাতে?|/import|/load|/restore-text|/run","RouterOS boot হয় না। উপায়?|Netinstall|Ping|Torch|DHCP","প্রতি রাতে auto backup?|Scheduler ও script|Queue|Mangle|ARP","Upgrade-এর আগে প্রথম কাজ?|Backup ও export নেওয়া|Firewall মুছা|Reset|User মুছা","Backup শুধু router-এ রাখলে সমস্যা?|Router নষ্ট হলে backup-ও যায়|Speed কমে|NAT বন্ধ|IP বদলায়","Update খোঁজার menu?|/system package update|/ip service|/tool netwatch|/queue simple","RouterBOOT firmware upgrade?|/system routerboard upgrade|/ip upgrade|/interface upgrade|/user upgrade"],
+f:["Binary backup: /system ___ save|backup","Export file-এর extension .___|rsc","Script import: /___|import","নির্দিষ্ট সময়ে কাজ: /system ___|scheduler","পুনরায় OS install-এর tool ___।|netinstall"],
+d:[".backup=Binary restore file",".rsc=Text script","Netinstall=OS নতুন করে বসানো","Scheduler=সময়মতো script","package update=RouterOS upgrade"]},
+{t:"Firewall",n:["Chain: input (router-এ), forward (router দিয়ে), output (router থেকে)।","Rule উপর থেকে চলে। established,related accept, invalid drop, তারপর প্রয়োজনমতো allow, বাকি drop।"],
+m:["Router-কে রক্ষা করতে কোন chain?|input|forward|output|srcnat","LAN user-এর একটি site বন্ধ করতে?|forward|input|output|dstnat","drop ও reject-এর পার্থক্য?|reject উত্তর পাঠায়, drop নীরবে ফেলে|drop উত্তর পাঠায়|একই|reject শুধু NAT-এ","প্রথমে কোন traffic accept করা ভালো?|established,related|invalid|সব new|সব ICMP drop","অনেক IP এক rule-এ ধরতে?|Address list|IP pool|Bridge|Queue","সবার আগে drop-all বসালে?|নিজেও lock হতে পারো|Speed বাড়ে|কিছু হয় না|NAT চালু হয়","RAW table-এর সুবিধা?|Connection tracking-এর আগে drop, CPU কম|Encryption|Routing|DHCP দেয়","কোনো rule match না করলে built-in chain-এ?|Accept হয়|Drop হয়|Reject হয়|Log হয়","FastTrack চালু থাকলে কী সমস্যা হতে পারে?|Queue ও কিছু rule এড়িয়ে যায়|DNS বন্ধ|IP মুছে যায়|Loop হয়","SSH brute force ঠেকাতে?|বারবার চেষ্টাকারীকে address list-এ তুলে drop|MTU কমানো|STP|DNS cache"],
+f:["Router-গামী traffic-এর chain ___।|input","Router পার হওয়া traffic-এর chain ___।|forward","নীরবে ফেলার action ___।|drop","চলমান connection-এর state ___।|established","IP-র দল: address ___|list"],
+d:["input=Router-এর দিকে","forward=Router পার হয়ে","output=Router থেকে","invalid=ভাঙা connection","RAW=Tracking-এর আগে"]},
+{t:"Routing",n:["সবচেয়ে নির্দিষ্ট (longest prefix) route আগে; একই prefix হলে কম distance জেতে।","Distance: static 1, eBGP 20, OSPF 110, RIP 120।"],
+m:["দুই ISP-তে primary-backup কীভাবে?|দুই default route-এ আলাদা distance ও check-gateway|দুটো masquerade মুছে|STP|DHCP relay","/24 ও /0 দুটো route মিললে কোনটি?|/24|/0|দুটোই|কোনোটি না","OSPF-এর backbone area?|0.0.0.0|1.1.1.1|255.255.255.255|10.0.0.0","সমান distance-এর দুই gateway দিলে?|ECMP load sharing|Loop block|NAT|একটি মুছে যায়","Static route-এর বড় সীমা?|নিজে থেকে topology শেখে না|Encryption নেই বলে চলে না|শুধু IPv6|DNS লাগে","Ping যায় কিন্তু উত্তর আসে না। সম্ভাব্য কারণ?|অন্য router-এ return route নেই|MAC table ভরা|License L6|NTP ভুল","Blackhole route-এর কাজ?|Traffic নীরবে ফেলা|Speed বাড়ানো|VPN বানানো|IP দেওয়া"],
+f:["কম distance-এর route ___ পায়।|priority/প্রাধান্য","Static route-এর default distance ___।|1","Link-state protocol: ___।|ospf","Default route: 0.0.0.0/___|0","Gateway যাচাই: check-gateway=___|ping/arp"],
+d:["Static=Distance 1","eBGP=Distance 20","OSPF=Distance 110","RIP=Distance 120","ECMP=সমান route-এ ভাগ"]},
+{t:"VLAN",n:["VLAN এক switch-এ আলাদা broadcast domain বানায় (802.1Q)।","Trunk = tagged, Access = untagged। vlan-filtering সবশেষে, Safe Mode-এ চালু করো।"],
+m:["VLAN-এর মূল লাভ?|Broadcast domain ভাগ ও নিরাপত্তা|Speed দ্বিগুণ|IP লাগে না|Cable লাগে না","PC-র port কী হবে?|Access (untagged)|Trunk|Bonding|WAN","দুই switch-এ বহু VLAN নিতে?|Tagged trunk|Access port|NAT|PPPoE","দুই VLAN-এর মধ্যে যোগাযোগে কী লাগে?|Routing (Layer 3)|শুধু switch|STP|DHCP snooping","802.1Q tag-এর আকার?|4 byte|2 byte|8 byte|20 byte","vlan-filtering চালু করতেই router হারালে কারণ?|Management port/VLAN অনুমতি পায়নি|DNS নেই|NAT নেই|License","Untagged frame কোন VLAN পাবে ঠিক করে?|PVID|MTU|TTL|Distance"],
+f:["VLAN ID ১ থেকে ___।|4094","Trunk-এ frame যায় ___ অবস্থায়।|tagged","Access port-এর VLAN ঠিক করে ___।|pvid","IEEE standard 802.1___|q","Router-এ এক link-এ বহু VLAN: router on a ___|stick"],
+d:["Access=Untagged port","Trunk=Tagged port","PVID=Port-এর default VLAN","Inter-VLAN=Routing","802.1Q=Tagging standard"]},
+{t:"Bandwidth Management",n:["Simple Queue সহজ limit দেয়; Queue Tree mangle mark ব্যবহার করে।","limit-at = নিশ্চিত speed, max-limit = সর্বোচ্চ speed, PCQ সবার মধ্যে সমান ভাগ করে।"],
+m:["১০০ user-এ সমান ভাগ, এক rule-এ?|PCQ|১০০টি NAT|STP|Netwatch","limit-at কী?|নিশ্চিত (guaranteed) rate|সর্বোচ্চ rate|Delay|Packet size","Queue কাজ করছে না, firewall-এ কী দেখবে?|FastTrack rule|DNS|NTP|User group","Queue Tree-তে traffic চেনায়?|Mangle packet mark|ARP|DHCP lease|Route distance","Simple Queue কোন ক্রমে match হয়?|উপর থেকে|নিচ থেকে|এলোমেলো|IP বড় আগে","Download-এর PCQ classifier?|dst-address|src-address|src-mac|protocol","Burst-এর কাজ?|অল্প সময় বেশি speed দেওয়া|Traffic block|Encryption|Loop বন্ধ"],
+f:["সর্বোচ্চ speed: ___-limit|max","সমান ভাগের queue type ___।|pcq","Packet mark করে firewall ___।|mangle","সর্বোচ্চ priority-র সংখ্যা ___।|1","নিশ্চিত speed: limit-___|at"],
+d:["limit-at=Guaranteed rate","max-limit=সর্বোচ্চ rate","PCQ=সমান ভাগ","Mangle=Mark করা","Burst=সাময়িক বাড়তি speed"]},
+{t:"PPPoE ও Hotspot",n:["PPPoE Layer 2-তে username-password দিয়ে সংযোগ দেয় (profile, secret)।","Hotspot web login page দেখায়।"],
+m:["ISP-তে PPPoE কেন?|প্রতি user-এর authentication ও speed control|VLAN মুছতে|Loop বন্ধে|DNS-এর জন্য","PPPoE-র সাধারণ MTU?|1492|1500|1518|9000","Hotspot-এ login ছাড়া একটি site খুলতে?|Walled Garden|NAT বন্ধ|STP|Queue Tree","একটি device login ছাড়া চালাতে?|IP Binding (bypassed)|DHCP release|ARP flush|Torch","PPPoE user-এর নাম-password কোথায়?|/ppp secret|/user|/ip pool|/ip service","User-ভেদে speed কোথায় দেবে?|PPP profile rate-limit|Bridge priority|NTP|MTU","অনেক router-এর user এক জায়গায়?|RADIUS|ARP|RSTP|SNMP trap"],
+f:["PPPoE-র E মানে ___।|ethernet","User account: PPP ___|secret","Login page দেখায় ___।|hotspot","PPPoE MTU ___।|1492","Login-মুক্ত site-এর তালিকা: walled ___|garden"],
+d:["Secret=Username ও password","Profile=Speed ও IP নীতি","Hotspot=Web login","Walled Garden=Login ছাড়া site","RADIUS=কেন্দ্রীয় authentication"]},
+{t:"VPN",n:["Remote access = একজন user; Site-to-site = দুই office।","PPTP দুর্বল। L2TP/IPsec, SSTP, WireGuard ভালো।"],
+m:["কোনটি এড়াবে?|PPTP|WireGuard|L2TP/IPsec|IKEv2","শুধু 443 খোলা থাকলে কোন VPN?|SSTP|PPTP|GRE|EoIP","WireGuard authentication কীভাবে?|Public/private key|শুধু MAC|VLAN ID|TTL","L2TP একা কী দেয় না?|Encryption|Tunnel|User login|IP","Tunnel up, কিন্তু অন্য office-এর LAN যায় না?|Route/allowed-address দেখো|Bridge priority|NTP server|License","দুই office-এ একই 192.168.88.0/24 হলে?|Routing conflict|ভালো হয়|দ্রুত হয়|Encryption বন্ধ","IPsec-এ NAT পার হতে কোন port?|UDP 4500|TCP 23|UDP 67|TCP 8291"],
+f:["PPTP port TCP ___।|1723","SSTP port TCP ___।|443","L2TP-তে encryption দেয় ___।|ipsec","WireGuard চলে ___ protocol-এ।|udp","দুই office জোড়া: site-to-___ VPN|site"],
+d:["PPTP=TCP 1723","L2TP=UDP 1701","IKE=UDP 500","SSTP=TCP 443","WireGuard=Key-ভিত্তিক হালকা VPN"]},
+{t:"Monitoring ও Troubleshooting",n:["ক্রম: cable/interface → IP → gateway → DNS → firewall।","Torch, Ping, Traceroute, Log, Netwatch, Profile প্রধান tool।"],
+m:["কে সবচেয়ে বেশি bandwidth নিচ্ছে?|Torch|Netinstall|Export|Scheduler","CPU 100%; কোন process?|/tool profile|/ip pool|/user print|/export","Server down হলে script চালাতে?|Netwatch|Torch|PCQ|RSTP","Packet কোথায় আটকাচ্ছে (hop)?|Traceroute|ARP list|Backup|Lease","'Internet নেই' অভিযোগে প্রথমে?|Link ও IP আছে কিনা|Router reset|Firmware downgrade|সব rule মুছা","Packet বিশ্লেষণে Wireshark-এর জন্য?|Packet Sniffer|Queue|Hotspot|Bonding","IP conflict ধরতে কী দেখবে?|Log ও ARP table|NAT table|Queue Tree|License"],
+f:["Real-time traffic দেখে ___।|torch","Path-এর hop দেখে ___।|traceroute","Host নজরদারি: ___।|netwatch","SNMP query port UDP ___।|161","ঘটনার বিবরণ থাকে ___-এ।|log/লগ"],
+d:["Torch=Live traffic","Netwatch=Host up/down","Profile=CPU ব্যবহার","Sniffer=Packet capture","Traceroute=Hop দেখা"]}];
+const X=`
+CCR ও hAP-এর মূল পার্থক্য?|CCR বড় network, hAP ঘর/ছোট office|hAP ISP core|CCR শুধু Wi-Fi|কোনো পার্থক্য নেই
+License key কিসের সাথে যুক্ত?|Device/installation-এর software ID|WinBox|IP address|User name
+RouterBOOT কী?|RouterBOARD-এর boot firmware|Backup tool|VPN|Queue
+Stable ও Long-term channel-এর মধ্যে production-এ রক্ষণশীল পছন্দ?|Long-term|Testing|Development|Beta
+CHR-এর p1 license-এ প্রতি interface সীমা?|1 Gbps|1 Mbps|100 Gbps|10 Mbps
+#
+Default config ছাড়া reset-এর option?|no-defaults=yes|keep-users=yes|skip-backup=yes|run-after-reset
+Default admin account নিরাপদ করতে সেরা?|নতুন full user বানিয়ে admin বন্ধ করা|নাম না বদলানো|Telnet চালু|Password ফাঁকা
+Neighbor discovery WAN-এ কেন বন্ধ রাখবে?|Router-এর তথ্য ফাঁস হয়|Speed কমে না বলে|DHCP থামে|DNS লাগে
+SSH-এর Telnet-এর চেয়ে সুবিধা?|Encrypted session|দ্রুত routing|IP লাগে না|GUI
+Router identity বদলানোর menu?|/system identity|/ip identity|/user name|/interface name
+#
+/30 subnet-এ usable host?|2|4|6|1
+ARP-এর কাজ?|IP থেকে MAC বের করা|নাম থেকে IP|IP দেওয়া|Route বাছা
+Gateway কোন subnet-এ থাকতে হয় (সাধারণ static route)?|সরাসরি connected|যেকোনো|WAN-এর বাইরে|DNS-এর
+Route table-এ inactive route-এর কারণ?|Gateway unreachable|DNS ভুল|User group|Queue
+/26-এর subnet mask?|255.255.255.192|255.255.255.128|255.255.255.224|255.255.255.240
+#
+Client IP নবায়নের চেষ্টা প্রথম করে কখন?|Lease time-এর 50%-এ|শেষ হলে|10%-এ|প্রতি মিনিটে
+Discover message কীভাবে যায়?|Broadcast|Unicast|Multicast OSPF|Anycast
+এক LAN-এ দুই DHCP server থাকলে?|ভুল gateway পাওয়ার ঝুঁকি|Speed বাড়ে|Loop হয়|NAT বন্ধ
+Static lease কিসের ভিত্তিতে?|Client-এর MAC/Client-ID|Hostname শুধু|Port speed|TTL
+Pool থেকে কোন IP বাদ রাখবে?|Gateway ও static device-এর IP|সব জোড় IP|কিছুই না|DNS নাম
+#
+NAT কেন দরকার?|Private IP internet-এ route হয় না|Loop ঠেকাতে|MAC বদলাতে|DNS-এর জন্য
+dst-nat কখন হয়?|Routing decision-এর আগে|পরে|Queue-এর পরে|কখনো না
+NAT connection মনে রাখে কে?|Connection tracking|ARP|STP|DHCP
+RDP (3389) সরাসরি port forward না করে ভালো?|VPN দিয়ে access|Telnet|Firewall বন্ধ|Masquerade
+CGNAT-এর সাধারণ address range?|100.64.0.0/10|169.254.0.0/16|224.0.0.0/4|127.0.0.0/8
+#
+Switch কী দেখে frame পাঠায়?|Destination MAC|Destination IP|Port number (TCP)|TTL
+Source MAC থেকে switch কী করে?|Table-এ শেখে|মুছে দেয়|IP দেয়|Encrypt
+STP-র blocked port কেন?|Loop ভাঙতে|Speed বাড়াতে|NAT-এ|DHCP-তে
+Client-facing port দ্রুত চালু করতে?|edge=yes|horizon মুছে|MTU 9000|PVID 0
+Broadcast domain ভাগ করে কে?|Router/VLAN|Hub|Unmanaged switch|Cable
+#
+.backup অন্য model-এ restore করলে?|MAC ইত্যাদি নিয়ে সমস্যা হতে পারে|সবসময় নিখুঁত|Text হয়|Speed বাড়ে
+Export-এ password সাধারণত (v7)?|লুকানো থাকে|সবসময় plain|মুছে router থেকে|DNS-এ যায়
+Upgrade-এর পর release note পড়া কেন?|আচরণ বদল জানতে|License কিনতে|IP পেতে|MAC বদলাতে
+Netinstall চালাতে router কীভাবে boot করে?|Ethernet/network boot|Wi-Fi|VPN|DNS
+দূরের router-এর backup নিরাপদে রাখতে?|বাইরে পাঠানো (SFTP/email)|শুধু RAM-এ|Log-এ|Queue-তে
+#
+Invalid connection-এ কী করবে?|Drop|Accept|NAT|Log ছাড়া allow
+Firewall-এ আগে বেশি match হওয়া rule রাখলে?|CPU কম লাগে|নিরাপত্তা শূন্য|Routing বন্ধ|IP বদল
+ICMP পুরো বন্ধ করলে সমস্যা?|Troubleshooting ও MTU discovery ব্যাহত|DHCP বন্ধ|MAC মুছে যায়|কিছু না
+WAN থেকে input-এ সাধারণ নীতি?|দরকারি ছাড়া সব drop|সব accept|শুধু Telnet|সব NAT
+jump action কেন?|আলাদা chain বানিয়ে rule সাজাতে|Packet encrypt|IP দিতে|Loop বানাতে
+#
+Connected route-এর distance?|0|1|110|120
+OSPF neighbor হয় না; কী মিলতে হবে?|Area ও hello/dead timer|Router name|License|DNS
+OSPF RIP-এর চেয়ে ভালো কেন?|দ্রুত convergence, hop সীমা নেই|কম CPU সবসময়|Config লাগে না|শুধু LAN
+BGP মূলত কোথায়?|Autonomous System-এর মধ্যে|একই switch-এ|DHCP-তে|Wi-Fi-তে
+Policy routing কখন?|Source-ভেদে আলাদা ISP|DNS cache-এ|Backup-এ|STP-তে
+Failover-এ ISP gateway ping হয় কিন্তু internet নেই; উপায়?|Recursive route দিয়ে বাইরের host যাচাই|TTL কমানো|NAT মুছা|STP
+TTL 0 হলে router?|Packet ফেলে ICMP জানায়|Forward করে|Broadcast করে|NAT করে
+Asymmetric routing-এ সমস্যা হতে পারে কোথায়?|Stateful firewall|Cable|License|NTP
+#
+Native/untagged mismatch হলে?|Traffic ভুল VLAN-এ যায়|Speed বাড়ে|IP স্থায়ী হয়|কিছু না
+Hybrid port কী?|Tagged ও untagged দুটোই|শুধু WAN|শুধু fiber|Loop port
+VLAN interface কোথায় বানাবে (bridge filtering)?|Bridge-এর উপর|Slave port-এ|WAN-এ|Loopback-এ
+CPU/Layer 3 access-এর জন্য tagged list-এ কী লাগবে?|Bridge নিজেই|শুধু ether1|DNS|Pool
+প্রতি VLAN-এ DHCP দিতে?|VLAN-ভিত্তিক server ও pool|এক pool সবার|NAT মুছা|STP বন্ধ
+Guest VLAN থেকে office VLAN আটকাতে?|Forward chain-এ drop|Input chain|srcnat|Bridge priority
+Voice VLAN আলাদা রাখার কারণ?|QoS ও নিরাপত্তা|কম cable|IP লাগে না|License
+QinQ কী?|VLAN-এর ভেতরে VLAN tag|দুই ISP|দুই DHCP|VPN
+#
+Upload limit-এ PCQ classifier?|src-address|dst-address|dst-port|dst-mac
+max-limit=5M/10M (simple queue) মানে?|Upload 5M, download 10M|Download 5M, upload 10M|Burst 10M|মোট 15M
+CIR বোঝায় কোনটি?|limit-at|max-limit|burst-time|priority
+Parent queue-এর কাজ?|মোট bandwidth ভাগ করা|IP দেওয়া|Encrypt|Loop বন্ধ
+Priority কখন কাজে লাগে?|Congestion-এ limit-at-এর পরের ভাগে|Link ফাঁকা থাকলে শুধু|DHCP-তে|Reboot-এ
+VoIP-এর জন্য কী গুরুত্বপূর্ণ?|কম delay ও jitter|বড় download|বড় MTU|NAT
+Mangle-এ আগে mark-connection করার লাভ?|প্রতি packet match কম, CPU বাঁচে|Speed limit লাগে না|IP বদলায়|Log বন্ধ
+Overall contention মানে?|অনেক user একই bandwidth ভাগ করে|সবার dedicated line|VLAN|VPN
+#
+PPPoE discovery-র প্রথম packet?|PADI|SYN|ARP reply|Offer
+PPPoE server কোথায় চলে?|Client-facing interface-এ|WAN DNS-এ|NAT rule-এ|Route-এ
+PPP profile-এর local-address কী?|Router-এর দিকের IP|Client MAC|DNS নাম|WAN gateway
+PPPoE connect হয়, কিছু site খোলে না?|MTU/MSS সমস্যা|STP|License|NTP
+Active PPPoE user দেখবে?|/ppp active|/ip arp|/user active only|/queue type
+একই account একাধিক device-এ আটকাতে?|only-one=yes|walled garden|MTU|ECMP
+Hotspot login page না এলে প্রথমে?|DNS কাজ করছে কিনা|BGP|VLAN ID 1 মুছা|Backup
+মেয়াদভিত্তিক বহু voucher পরিচালনায়?|User Manager|Netwatch|Torch|Netinstall
+#
+Site-to-site-এ দরকার?|দুই পাশে পরস্পরের subnet-এর route|একই subnet|একই password-ই যথেষ্ট|DHCP relay
+IPsec ESP-এর protocol number?|50|6|17|1
+IKE-এর কাজ?|Key ও security association ঠিক করা|IP দেওয়া|NAT|Routing table মুছা
+WireGuard-এ allowed-address কী?|Peer-এর অনুমোদিত source/destination subnet|DNS server|MAC filter|Lease
+VPN server-এ firewall-এর কোন chain-এ port খুলবে?|input|forward|srcnat|output
+Split tunnel মানে?|শুধু office traffic VPN দিয়ে|সব traffic VPN-এ|দুই VPN|Loop
+Dynamic public IP-তে VPN-এর জন্য?|IP Cloud/DDNS|ARP|STP|PCQ
+GRE/IPIP নিজে কী দেয় না?|Encryption|Tunnel|IP বহন|Routing সুযোগ
+#
+Gateway ping হয়, 8.8.8.8 হয় না?|ISP/route/NAT দিক দেখো|LAN cable|PC-র MAC|WinBox version
+Interface-এ FCS error বাড়ছে?|Cable/connector বা duplex সমস্যা|DNS|NAT|Queue নাম
+Ping-এ packet loss ও বেশি latency; শুধু peak time-এ?|Link saturation|ভুল password|VLAN নাম|License
+Log দূরে রাখতে?|Remote syslog|ARP|Pool|Bridge
+সঠিক log time-এর জন্য?|NTP client|DHCP relay|RSTP|PCQ
+Bandwidth test router-এর মধ্য দিয়ে না করে ভালো কেন?|Test নিজেই CPU খায়|IP মুছে যায়|Illegal|DNS লাগে
+ICMP বন্ধ host-এর MAC আছে কিনা দেখতে?|ARP table|Route filter|Queue|Scheduler
+পরিবর্তনের পর সমস্যা হলে প্রথম কাজ?|সাম্প্রতিক পরিবর্তন ফিরিয়ে যাচাই|Router ফেলে দেওয়া|সব reset|ISP বদল`.split('\n#\n');
+X.forEach((b,i)=>{const need=15-T[i].m.length;T[i].m.push(...b.trim().split('\n').slice(0,need))});
+const $=s=>document.querySelector(s),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const L=[`MikroTik হলো Latvia-র প্রতিষ্ঠান। এর Linux-ভিত্তিক OS (software) হলো RouterOS, আর hardware হলো RouterBOARD। RouterBOARD boot করে RouterBOOT firmware।
+Series: CCR (Cloud Core Router) ISP core ও বড় network-এর high-performance router। hAP ঘর/ছোট office-এর। CRS (Cloud Router Switch) মূলত switching-এর। কিছু switch-এ সরল OS SwOS চলে।
+VMware-এর মতো virtual machine-এ চলে CHR (Cloud Hosted Router)। CHR free license-এ প্রতি interface upload 1 Mbps, p1-এ 1 Gbps।
+License L0 থেকে L6। L0 = 24 ঘণ্টার trial, L6 সর্বোচ্চ। License key device/installation-এর software ID-র সাথে যুক্ত।
+Version channel: Stable, Testing, Development, Long-term। Production-এ রক্ষণশীল পছন্দ Long-term।
+Version ও board name দেখতে: /system resource print`,
+`Access: WinBox (port 8291), WebFig (browser, HTTP 80), SSH (22, encrypted), Telnet (23, plain text, অনিরাপদ), API (8728)।
+Router-এ IP না থাকলেও একই Layer 2 network থেকে WinBox দিয়ে MAC address-এ ঢোকা যায়।
+সাধারণ default: IP 192.168.88.1, user admin। নিরাপত্তার জন্য নতুন full user বানিয়ে admin বন্ধ করো। নতুন user: /user add। শুধু দেখার group: read।
+/ip service থেকে অব্যবহৃত service বন্ধ করো, আর address দিয়ে কোন subnet ঢুকবে ঠিক করো।
+Safe Mode (Ctrl+X): connection কেটে গেলে পরিবর্তন ফিরে যায়।
+WAN-এ neighbor discovery বন্ধ রাখো, নাহলে router-এর তথ্য ফাঁস হয়। Router-এর নাম বদলাও /system identity-তে।
+Reset: /system reset-configuration। Default config ছাড়া চাইলে no-defaults=yes। Password ভুলে গেলে ও backup না থাকলে Reset/Netinstall করে নতুন config দিতে হয়।`,
+`IP বসাও /ip address menu-তে। Bridge-এর port হলে IP বসবে bridge interface-এ। একই subnet দুই interface-এ দিলে routing সমস্যা হয়।
+ISP DHCP দিলে WAN-এ DHCP Client (/ip dhcp-client)।
+Default route dst-address 0.0.0.0/0 (/ip route)। Gateway সাধারণত সরাসরি connected subnet-এ থাকতে হয়। check-gateway=ping gateway যাচাই করে। Gateway unreachable হলে route inactive হয়। DAC = Dynamic, Active, Connected।
+DNS: /ip dns, port 53। allow-remote-requests=yes দিলে router client-দের DNS cache server হয়। WAN থেকে খোলা রাখলে open resolver হয়ে DDoS-এ ব্যবহার হতে পারে।
+Private IP internet-এ যেতে NAT/masquerade লাগে (/ip firewall nat)। Router থেকে 8.8.8.8 ping হয় কিন্তু PC থেকে না হলে আগে masquerade দেখো। IP ping হয় কিন্তু নাম না হলে সমস্যা DNS-এ।
+ARP IP থেকে MAC বের করে। Usable host: /30 = 2, /24 = 254। /26-এর mask 255.255.255.192।`,
+`DHCP নিজে থেকে IP দেয়। ধাপ DORA: Discover (client broadcast করে server খোঁজে), Offer (server IP প্রস্তাব করে), Request (client সেই IP চায়), Acknowledge (server নিশ্চিত করে)। Server UDP 67, client UDP 68।
+সহজ setup: /ip dhcp-server setup। IP-র পরিসর থাকে IP pool-এ। Pool থেকে gateway ও static device-এর IP বাদ রাখো। Pool শেষ হলে নতুন client IP পায় না।
+DHCP network-এ gateway ও DNS দেওয়া হয়। Gateway ভুল হলে IP পেলেও অন্য network-এ যাওয়া যায় না। Port bridge-এ থাকলে server বসবে bridge-এ।
+Client 169.254.x.x পেলে বুঝবে DHCP থেকে IP পায়নি।
+Static lease (Make Static) MAC/Client-ID দেখে একই IP দেয়, যেমন printer-এ। অস্থায়ী Wi-Fi user-এ lease time ছোট। Client সাধারণত lease time-এর 50%-এ নবায়নের চেষ্টা করে।
+অন্য subnet-এর server থেকে IP আনতে DHCP Relay। Rogue server ঠেকাতে bridge-এ DHCP Snooping। এক LAN-এ দুই server থাকলে ভুল gateway পাওয়ার ঝুঁকি। Static IP আটকাতে arp=reply-only ও add-arp=yes।`];
+const E=`RouterBOARD-এ boot firmware কোনটি?|RouterBOOT|SwOS|WinBox|CHR
+CCR-এর পূর্ণরূপ?|Cloud Core Router|Cloud Control Router|Central Core Router|Cloud Cache Router
+ছোট office-এর জন্য সাধারণত কোন series?|hAP|CCR|CHR|CRS
+RouterOS কী ধরনের জিনিস?|Operating system|Hardware board|Switch chip|License
+RouterBOARD কী?|Hardware|Software|Protocol|License
+কোনটি virtual router?|CHR|hAP|CRS|CCR
+L0 license কী?|24 ঘণ্টার trial|সর্বোচ্চ license|CHR p1|আজীবন free
+Software ID কিসের সাথে সম্পর্কিত?|License key|VLAN|DHCP lease|Queue
+Production-এ রক্ষণশীল channel?|Long-term|Development|Testing|কোনোটি না
+p1 ও free CHR-এর পার্থক্য কোথায়?|Speed সীমা|Kernel|WinBox port|Boot firmware
+কিছু switch-এ চলা সরল OS?|SwOS|RouterBOOT|CHR|CCR
+MikroTik কোথাকার প্রতিষ্ঠান?|Latvia|Estonia|USA|China
+#
+WebFig কী দিয়ে চালাও?|Browser|Serial cable শুধু|Telnet client|API key
+Plain text protocol কোনটি?|Telnet|SSH|WinBox|Safe Mode
+API-র default port?|8728|8291|22|23
+নতুন user যোগের command?|/user add|/ip user add|/system add user|/ip service add
+Safe Mode-এর shortcut?|Ctrl+X|Ctrl+S|Ctrl+C|Ctrl+Z
+Default config ছাড়া reset?|no-defaults=yes|keep-users=yes|safe=yes|arp=reply-only
+Read group-এর user কী পারে?|শুধু দেখতে|সব বদলাতে|User মুছতে|Reset করতে
+/ip service-এ address দেওয়ার কারণ?|নির্দিষ্ট subnet থেকে access|DHCP দেওয়া|Route বানানো|DNS cache
+Neighbor discovery কোথায় বন্ধ রাখবে?|WAN-এ|LAN IP-তে|Loopback-এ|CHR-এ শুধু
+সাধারণ default router IP?|192.168.88.1|192.168.1.1|10.0.0.1|172.16.0.1
+Admin account নিয়ে ভালো অভ্যাস?|নতুন full user বানিয়ে admin বন্ধ|সবাইকে admin দেওয়া|Password না দেওয়া|Telnet-এ রাখা
+MAC দিয়ে ঢোকার শর্ত?|একই Layer 2 network|Public IP|VPN আবশ্যক|DNS চালু
+#
+Default route কোন menu-তে?|/ip route|/ip dns|/ip address|/ip pool
+WAN IP auto পেতে?|DHCP Client|DHCP Server|DHCP Relay|IP Pool
+DAC-এর C মানে?|Connected|Client|Core|Cache
+DNS-এর port?|53|67|22|8291
+Router-কে DNS cache বানাতে?|allow-remote-requests=yes|check-gateway=ping|no-defaults=yes|add-arp=yes
+IP থেকে MAC জানায়?|ARP|DNS|NAT|DHCP
+/24-এ usable host?|254|256|255|252
+/30 কোথায় মানানসই (2 host)?|Point-to-point link|বড় LAN|Guest Wi-Fi|100 PC
+/26 mask?|255.255.255.192|255.255.255.0|255.255.255.128|255.255.255.240
+নাম resolve হয় না, IP ping হয়?|DNS সমস্যা|Cable ছেঁড়া|Default route নেই|ARP বন্ধ
+Gateway যাচাইয়ের option?|check-gateway=ping|allow-remote-requests=yes|arp=disabled|no-defaults=yes
+Private LAN internet-এ নিতে?|masquerade|relay|snooping|Safe Mode
+#
+DORA-র প্রথম ধাপ?|Discover|Offer|Request|Acknowledge
+IP প্রস্তাব করে কোন message?|Offer|Discover|Request|Release
+Server-এর port?|UDP 67|UDP 68|TCP 53|UDP 161
+Client-এর port?|UDP 68|UDP 67|TCP 22|UDP 53
+সহজ DHCP setup command?|/ip dhcp-server setup|/ip dhcp-client add|/ip pool print|/ip dns set
+IP-র পরিসর কোথায় থাকে?|IP pool|ARP table|Route table|DNS cache
+Client-কে gateway জানায় কোথা থেকে?|DHCP network|IP service|Bridge host|Identity
+অন্য subnet-এর server ব্যবহার?|DHCP Relay|DHCP Snooping|Masquerade|Static ARP
+Rogue DHCP ঠেকায়?|DHCP Snooping|DHCP Relay|DNS cache|WinBox
+169.254.x.x কী বোঝায়?|DHCP থেকে IP পায়নি|Public IP পেয়েছে|NAT চলছে|Static lease
+Lease নবায়ন সাধারণত কখন?|50%-এ|100%-এর পরে|1%-এ|প্রতি সেকেন্ডে
+Printer-এর স্থির IP-র উপায়?|Make Static lease|Pool মুছা|Relay|Snooping`.split('\n#\n');
+E.forEach((b,i)=>T[i].m.push(...b.split('\n')));
+L.push(`NAT packet-এর IP address বদলায়। Private IP internet-এ route হয় না, তাই NAT লাগে। Menu: /ip firewall nat। Connection tracking প্রতিটি NAT connection মনে রাখে। Rule উপর থেকে চলে, প্রথম match কার্যকর।
+srcnat chain বের হওয়া traffic-এর source বদলায়। Public IP বদলায় (dynamic) হলে action=masquerade, static হলে src-nat। out-interface=WAN না দিলে অপ্রয়োজনীয় traffic-ও NAT হয়।
+dstnat chain ঢোকা traffic-এর destination বদলায় এবং routing decision-এর আগে ঘটে। LAN-এর server বাইরে দেখাতে (port forwarding) action=dst-nat, ভেতরের IP to-addresses-এ, port to-ports-এ।
+কাজ না করলে forward filter rule ও server-এর gateway দেখো।
+action=redirect traffic-কে router-এর নিজের port-এ আনে, যেমন client-এর DNS। LAN থেকে public IP দিয়ে নিজের server খুলতে Hairpin NAT।
+ISP-ও NAT করলে (CGNAT, range 100.64.0.0/10) বাইরে থেকে port forwarding সরাসরি কাজ করে না। RDP (3389) সরাসরি খোলা না রেখে VPN দিয়ে access দাও।`,
+`Bridge একাধিক port-কে এক Layer 2 network বানায়। LAN-এর port bridge-এ রাখো, IP দাও bridge-এ। Port যোগ: /interface bridge port add। WAN port LAN bridge-এ রাখলে ISP ও LAN এক network হয়ে ঝুঁকি তৈরি হয়।
+Switch frame-এর source MAC দেখে table-এ শেখে, destination MAC দেখে পাঠায়। অজানা unicast সব port-এ flood হয়। MAC table: /interface bridge host।
+দুই cable-এ loop হলে broadcast storm হয়। STP/RSTP একটি port block করে loop ভাঙে। RSTP দ্রুত converge করে।
+সবচেয়ে কম priority-র switch root bridge হয়। Client-facing port দ্রুত চালু করতে edge=yes।
+Hardware offloading-এ switch chip কাজ করে, CPU-র চাপ কমে।
+Bonding দুই link জুড়ে bandwidth ও backup দেয়। Broadcast domain ভাগ করে Router বা VLAN।`,
+`দুই ধরনের backup: .backup হলো binary, একই device-এ restore-এর জন্য। অন্য model-এ restore করলে MAC ইত্যাদি নিয়ে সমস্যা হতে পারে।
+.rsc হলো text script। নাও /export file=cfg দিয়ে, চালাও /import দিয়ে। অন্য model-এ config নিতে এটাই ভালো। v7-এ export-এ password সাধারণত লুকানো থাকে।
+Binary backup: /system backup save। Backup router-এর বাইরেও রাখো (SFTP/email), নাহলে router নষ্ট হলে backup-ও যায়। প্রতি রাতে করতে /system scheduler ও script।
+Upgrade-এর আগে backup ও export নাও, release note পড়ে আচরণের বদল জানো। Update: /system package update। Firmware: /system routerboard upgrade।
+RouterOS boot না হলে Netinstall দিয়ে নতুন করে বসাও। তখন router Ethernet/network থেকে boot করে।`,
+`Firewall-এর তিন chain: input (router-এর দিকে), forward (router পার হয়ে), output (router থেকে)। Router রক্ষায় input, LAN user-এর site বন্ধে forward।
+Rule উপর থেকে চলে। কিছু match না করলে built-in chain-এ accept হয়।
+ক্রম: established,related accept, invalid (ভাঙা connection) drop, দরকারি allow, বাকি drop। WAN থেকে input-এ দরকারি ছাড়া সব drop। আগে drop-all বসালে নিজেই lock হতে পারো।
+drop নীরবে ফেলে, reject উত্তর পাঠায়। অনেক IP এক rule-এ ধরতে address list। বারবার SSH চেষ্টাকারীকে list-এ তুলে drop।
+RAW connection tracking-এর আগে drop করে, CPU কম লাগে। বেশি match হওয়া rule উপরে রাখলেও CPU বাঁচে। jump দিয়ে আলাদা chain বানিয়ে rule সাজানো যায়।
+FastTrack চালু থাকলে queue ও কিছু rule এড়িয়ে যেতে পারে। ICMP পুরো বন্ধ করলে troubleshooting ও MTU discovery ব্যাহত হয়।`);
+const E2=`বের হওয়া traffic-এর source বদলায় কোন chain?|srcnat|dstnat|input|forward
+Port forwarding-এর action?|dst-nat|masquerade|redirect|drop
+NAT rule কোন menu-তে?|/ip firewall nat|/ip route|/interface nat|/ip dns
+Dynamic public IP-র জন্য?|masquerade|src-nat|dst-nat|reject
+ভেতরের port লেখা হয় কোথায়?|to-ports|to-addresses|pref-src|gateway
+Router-এর নিজের port-এ আনে কোন action?|redirect|masquerade|passthrough|drop
+CGNAT-এ কে অতিরিক্ত NAT করে?|ISP|LAN PC|Switch|DNS server
+Hairpin NAT-এ access কোথা থেকে?|LAN থেকে public IP-তে|WAN থেকে LAN IP-তে|Router থেকে DNS-এ|VPN থেকে WAN-এ
+NAT connection-এর হিসাব রাখে?|Connection tracking|Bridge host|ARP|Scheduler
+Static public IP-তে উপযুক্ত action?|src-nat|redirect|dst-nat|log
+dstnat কখন ঘটে?|Routing decision-এর আগে|Packet বের হওয়ার পরে|Queue Tree-র পরে|কখনো না
+RDP access-এ নিরাপদ উপায়?|VPN|Port 3389 সবার জন্য খোলা|Telnet|Firewall বন্ধ
+#
+Bridge-এর port যোগের menu?|/interface bridge port|/ip port|/ip bridge host|/system port
+Frame থেকে switch কোন address শেখে?|Source MAC|Destination IP|Source IP|TCP port
+অজানা destination-এর frame?|Flood হয়|Drop হয়|NAT হয়|Router-এ encrypt হয়
+Loop-এর ফল?|Broadcast storm|DNS cache|IP lease|License বদল
+Root bridge বাছাইয়ে কোনটি কম হলে জেতে?|Priority|Speed|IP|TTL
+edge=yes কোথায়?|Client-facing port|দুই switch-এর trunk|WAN router link শুধু|Bridge নিজে
+Link একত্র করার পদ্ধতি?|Bonding|Flooding|Offloading|Hairpin
+Switch chip-এ কাজ হওয়াকে বলে?|Hardware offloading|FastTrack NAT|Masquerade|Netinstall
+LAN bridge-এর IP কোথায়?|Bridge interface-এ|প্রতি slave port-এ|WAN-এ|MAC table-এ
+STP loop ভাঙে কীভাবে?|Port block করে|IP বদলে|NAT করে|Packet encrypt করে
+RSTP-র সুবিধা?|দ্রুত converge|Layer 3 routing|Encryption|IP দেওয়া
+MAC table দেখাও কোথায়?|/interface bridge host|/ip route|/log|/ip pool
+#
+Binary backup-এর extension?|.backup|.rsc|.txt|.npk
+Text script-এর extension?|.rsc|.backup|.bin|.img
+Script চালানোর command?|/import|/export|/system backup save|/run file
+Binary backup নেওয়ার command?|/system backup save|/export file|/import|/system reboot
+সময়মতো script চালায়?|Scheduler|Netinstall|Torch|ARP
+OS নতুন করে বসায়?|Netinstall|Export|Import|Scheduler
+RouterOS update খোঁজে?|/system package update|/system routerboard upgrade শুধু|/ip update|/export
+RouterBOARD firmware upgrade?|/system routerboard upgrade|/system package update|/import|/ip firmware
+Backup কোথায় রাখা উচিত?|Router-এর বাইরেও|শুধু router-এ|RAM-এ|Log-এ
+Upgrade-এর আগে কী নেবে?|Backup ও export|নতুন MAC|নতুন license|ARP list
+Export v7-এ password?|সাধারণত লুকানো|সবসময় দেখা যায়|মুছে যায় router থেকে|encrypt হয়ে binary হয়
+অন্য model-এ config নিতে?|.rsc import|.backup restore|Netwatch|SwOS
+#
+Router থেকে বের হওয়া traffic-এর chain?|output|input|forward|srcnat
+LAN থেকে internet traffic কোন chain-এ?|forward|input|output|dstnat
+WinBox-এ আসা traffic কোন chain-এ?|input|forward|output|srcnat
+উত্তর পাঠিয়ে প্রত্যাখ্যান?|reject|drop|accept|jump
+ভাঙা connection-এর state?|invalid|established|related|new
+Tracking-এর আগে কাজ করে?|RAW|Forward|NAT masquerade|Queue
+অনেক IP-র দল?|Address list|IP pool|Bridge|PCQ
+আলাদা chain-এ পাঠায় কোন action?|jump|drop|reject|masquerade
+Match না হলে built-in chain-এ?|Accept|Drop|Reject|Redirect
+Queue এড়িয়ে যেতে পারে কোনটি চালু থাকলে?|FastTrack|RAW drop|Address list|Log
+SSH brute force প্রতিরোধ?|চেষ্টাকারীকে address list-এ তুলে drop|SSH password ফাঁকা|MTU বদল|ICMP বন্ধ
+ভালো প্রথম rule?|established,related accept|সব drop|সব new accept|invalid accept`.split('\n#\n');
+E2.forEach((b,i)=>T[i+4].m.push(...b.split('\n')));
+L.push(`Router গন্তব্য দেখে route বাছে। সবচেয়ে নির্দিষ্ট (longest prefix) route আগে, যেমন /24, /0-এর চেয়ে আগে। একই prefix হলে কম distance priority পায়।
+Distance: connected 0, static 1, eBGP 20, OSPF 110, RIP 120। Default route 0.0.0.0/0।
+Static route নিজে থেকে topology শেখে না। উত্তর ফিরতে অন্য router-এও return route লাগে।
+দুই ISP failover: দুই default route-এ আলাদা distance ও check-gateway=ping। ISP gateway ping হলেও internet না থাকলে recursive route দিয়ে বাইরের host যাচাই। সমান distance-এর দুই gateway = ECMP load sharing। Source-ভেদে আলাদা ISP = policy routing।
+OSPF link-state protocol, RIP-এর চেয়ে দ্রুত converge করে ও hop সীমা নেই। Backbone area 0.0.0.0। Neighbor হতে area ও hello/dead timer মিলতে হয়। BGP Autonomous System-গুলোর মধ্যে।
+Blackhole route traffic নীরবে ফেলে। TTL 0 হলে router packet ফেলে ICMP জানায়। Asymmetric routing-এ stateful firewall সমস্যা করতে পারে।`,
+`VLAN একটি switch-এ আলাদা broadcast domain বানায়, তাই নিরাপত্তা বাড়ে। Standard 802.1Q, tag 4 byte, ID 1 থেকে 4094।
+Access port (PC-র জন্য) untagged; PVID ঠিক করে untagged frame কোন VLAN পাবে। Trunk port-এ tagged frame, দুই switch-এ বহু VLAN নিতে। Hybrid port-এ tagged ও untagged দুটোই। Native/untagged mismatch হলে traffic ভুল VLAN-এ যায়।
+Bridge VLAN filtering-এ VLAN interface বানাও bridge-এর উপর, আর router access চাইলে tagged list-এ bridge নিজেও থাকবে। vlan-filtering সবশেষে Safe Mode-এ চালু করো, নাহলে management অনুমতি না পেলে router হারাবে।
+VLAN-দের মধ্যে যোগাযোগে Layer 3 routing লাগে; এক link-এ হলে router on a stick। প্রতি VLAN-এ আলাদা DHCP server ও pool। Guest থেকে office আটকাতে forward chain-এ drop।
+Voice VLAN আলাদা রাখা হয় QoS ও নিরাপত্তার জন্য। QinQ = VLAN tag-এর ভেতরে আরেক tag।`,
+`Simple Queue সহজ limit দেয়, উপর থেকে match হয়। max-limit=5M/10M মানে upload 5M, download 10M। limit-at = নিশ্চিত rate (CIR), max-limit = সর্বোচ্চ rate। Burst অল্প সময় বেশি speed দেয়।
+Parent queue মোট bandwidth ভাগ করে। Priority 1 সর্বোচ্চ; congestion-এ limit-at-এর পরের ভাগে কাজে লাগে।
+PCQ এক rule-এ সবার মধ্যে সমান ভাগ করে। Download-এ classifier dst-address, upload-এ src-address।
+Queue Tree firewall mangle-এর packet mark ব্যবহার করে। আগে mark-connection, তারপর mark-packet করলে CPU বাঁচে।
+FastTrack চালু থাকলে queue কাজ নাও করতে পারে। অনেক user একই bandwidth ভাগ করাই contention। VoIP-এ কম delay ও jitter দরকার।`,
+`PPPoE (Point-to-Point Protocol over Ethernet) Layer 2-তে প্রতি user-এর authentication ও speed control দেয়, তাই ISP ব্যবহার করে। Server চলে client-facing interface-এ। শুরু হয় PADI দিয়ে। MTU 1492; কিছু site না খুললে MTU/MSS দেখো।
+User-password: /ppp secret। Speed ও IP নীতি: PPP profile (rate-limit)। local-address হলো router-এর দিকের IP। Active user: /ppp active। একই account একাধিক device-এ আটকাতে only-one=yes।
+Hotspot web login page দেখায়; page না এলে আগে DNS দেখো। Login ছাড়া site খুলতে Walled Garden, device ছাড় দিতে IP Binding (bypassed)।
+অনেক router-এর user এক জায়গায় যাচাই করতে RADIUS। Voucher ও মেয়াদ পরিচালনায় User Manager।`,
+`Remote access VPN একজন user-এর জন্য, site-to-site দুই office-এর জন্য। দুই পাশে পরস্পরের subnet-এর route লাগে, আর দুই office-এ একই subnet হলে routing conflict।
+PPTP (TCP 1723) দুর্বল। L2TP (UDP 1701) নিজে encryption দেয় না, দেয় IPsec। IKE (UDP 500) key ও security association ঠিক করে, ESP protocol 50, NAT পার হতে UDP 4500।
+SSTP TCP 443, তাই শুধু 443 খোলা থাকলেও চলে।
+WireGuard হালকা, UDP-তে চলে, public/private key দিয়ে যাচাই। allowed-address হলো peer-এর অনুমোদিত subnet; tunnel up কিন্তু LAN না গেলে route ও allowed-address দেখো।
+VPN server-এর port খোলো input chain-এ। Split tunnel = শুধু office traffic VPN দিয়ে। Dynamic public IP হলে IP Cloud/DDNS। GRE/IPIP নিজে encryption দেয় না।`,
+`ক্রম: cable/interface ও IP আছে কিনা → gateway → internet IP → DNS → firewall। Gateway ping হয় কিন্তু 8.8.8.8 না হলে ISP/route/NAT দেখো। সমস্যা শুরু হলে আগে সাম্প্রতিক পরিবর্তন যাচাই করো।
+Torch live traffic ও bandwidth ব্যবহারকারী দেখায়। /tool profile CPU কে খাচ্ছে দেখায়। Netwatch host up/down দেখে script চালায়। Traceroute hop দেখায়। Packet Sniffer দিয়ে capture করে Wireshark-এ দেখো।
+FCS error বাড়লে cable/connector বা duplex সমস্যা। শুধু peak time-এ loss ও latency হলে link saturation। Bandwidth test router-এ চালালে test নিজেই CPU খায়।
+ঘটনা থাকে log-এ; দূরে রাখতে remote syslog, সঠিক সময়ের জন্য NTP client। IP conflict ও MAC দেখতে ARP table। SNMP query UDP 161।`);
+const E3=`কম distance মানে?|বেশি priority|কম priority|বেশি hop|বেশি speed
+Connected route-এর চেয়ে static-এর distance?|বেশি|কম|সমান|শূন্য
+OSPF কী ধরনের?|Link-state|Distance-vector|Path-vector|Static
+OSPF-এর distance?|110|20|120|1
+RIP-এর distance?|120|110|1|20
+Traffic নীরবে ফেলার route?|Blackhole|ECMP|Recursive|Default
+সমান route-এ load ভাগ?|ECMP|QinQ|PCQ|STP
+AS-এর মধ্যে routing?|BGP|STP|ARP|DHCP
+Longest prefix match-এ /28 ও /24-এর মধ্যে?|/28|/24|দুটোই|কোনোটি না
+Static route কী শেখে না?|Topology বদল|Gateway|Prefix|Distance
+Source-ভেদে ISP বাছাই?|Policy routing|Blackhole|Flooding|Hairpin
+দুই দিকের যোগাযোগে কী লাগে?|Return route|একই MAC|এক license|একই hostname
+#
+VLAN কী ভাগ করে?|Broadcast domain|Cable|License|DNS zone
+802.1Q কী করে?|Frame-এ VLAN tag|IP দেয়|Route শেখে|Encrypt করে
+VLAN ID-র সর্বোচ্চ ব্যবহারযোগ্য মান?|4094|1024|255|65535
+PC সাধারণত কোন port-এ?|Access|Trunk|Hybrid WAN|Bonding শুধু
+বহু VLAN বহন করে?|Trunk|Access|Edge PC port|Console
+Untagged frame-এর VLAN ঠিক করে?|PVID|TTL|MTU|PADI
+Tagged ও untagged একসাথে?|Hybrid port|Access port|Loop port|Blocked port
+Inter-VLAN-এ কী দরকার?|Layer 3 routing|Hub|STP|DNS cache
+এক link-এ বহু VLAN router-এ?|Router on a stick|Hairpin|Walled garden|Split tunnel
+VLAN-এর ভেতরে VLAN?|QinQ|PCQ|ECMP|GRE
+প্রতি VLAN-এ DHCP-র জন্য?|আলাদা server ও pool|একই IP|STP|NAT বন্ধ
+vlan-filtering চালুর সময় কোনটি নিরাপদ?|Safe Mode|FastTrack|Torch|Burst
+#
+নিশ্চিত rate কোনটি?|limit-at|max-limit|burst-limit|priority
+সর্বোচ্চ rate কোনটি?|max-limit|limit-at|burst-time|queue name
+সমান ভাগ করে?|PCQ|STP|NAT|ARP
+Upload-এর PCQ classifier?|src-address|dst-address|dst-mac|ttl
+Queue Tree কিসের উপর নির্ভর করে?|Packet mark|DHCP lease|VLAN PVID|Route
+সর্বোচ্চ priority?|1|8|0.5|10
+অল্প সময় বেশি speed?|Burst|Contention|Jitter|Mangle
+মোট bandwidth ভাগের উপরের queue?|Parent|Leaf PC|Walled|Secret
+Mark করার জায়গা?|Firewall mangle|IP service|PPP secret|Bridge host
+Delay-এর ওঠানামাকে বলে?|Jitter|Burst|CIR|PCQ
+Simple Queue match ক্রম?|উপর থেকে|নিচ থেকে|এলোমেলো|নাম অনুযায়ী
+max-limit=2M/8M-এ download?|8M|2M|10M|6M
+#
+PPPoE কোন Layer-এ সংযোগ দেয়?|Layer 2|Layer 4|Layer 7|Layer 1
+PPPoE শুরুর packet?|PADI|SYN|Discover DHCP|PADT
+PPPoE user কোথায় যোগ করো?|/ppp secret|/user|/ip hotspot walled-garden|/ip pool
+Speed নীতি কোথায়?|PPP profile|ARP table|Bridge port|Log
+Active session দেখা?|/ppp active|/ppp secret|/ip route|/queue type
+Web login দেয়?|Hotspot|GRE|ECMP|STP
+Login-মুক্ত site?|Walled Garden|IP pool|Secret|PCQ
+Device-কে login ছাড় দেওয়া?|IP Binding bypassed|only-one=yes|MTU 1492|PADI
+একই account একবারই?|only-one=yes|check-gateway=ping|hw=yes|edge=yes
+কেন্দ্রীয় authentication?|RADIUS|Netwatch|RSTP|ARP
+Voucher পরিচালনা?|User Manager|Torch|Profile tool|Sniffer
+Ethernet MTU 1500 থেকে PPPoE MTU?|1492|1500|1508|1400
+#
+দুই office জোড়া VPN?|Site-to-site|Remote access|Hotspot|PPPoE
+দুর্বল বলে পরিহার্য?|PPTP|WireGuard|IPsec|SSTP
+L2TP-কে encrypt করে?|IPsec|STP|DHCP|PCQ
+SSTP-র port?|TCP 443|TCP 1723|UDP 1701|UDP 500
+IKE-র port?|UDP 500|TCP 443|UDP 53|TCP 22
+L2TP-র port?|UDP 1701|UDP 4500|TCP 1723|UDP 67
+ESP protocol number?|50|17|6|89
+WireGuard-এর transport?|UDP|TCP|ICMP|ARP
+Peer-এর অনুমোদিত subnet?|allowed-address|walled garden|address list only|PVID
+শুধু office traffic tunnel-এ?|Split tunnel|Full bridge|Hairpin|Blackhole
+Dynamic IP-র নাম সমাধান?|IP Cloud/DDNS|ARP|STP|PCQ
+Server-এর VPN port খোলো?|input chain|forward chain|srcnat|output chain
+#
+Live traffic দেখার tool?|Torch|Scheduler|Export|Netinstall
+CPU ব্যবহার ভাগ দেখায়?|/tool profile|/ip arp|/ppp active|/queue simple
+Host down হলে script?|Netwatch|Sniffer|Traceroute|Burst
+Hop দেখায়?|Traceroute|Torch|Profile|ARP
+Packet capture?|Packet Sniffer|Netwatch|Log topic|NTP
+FCS error-এর সম্ভাব্য কারণ?|Cable/connector|DNS|NAT|Route distance
+Peak time-এ latency?|Link saturation|ভুল PIN|MAC বদল|License
+দূরের log server?|Remote syslog|RADIUS|DDNS|Walled garden
+Log-এর সময় ঠিক রাখে?|NTP client|DHCP relay|ECMP|PVID
+SNMP query port?|UDP 161|UDP 67|TCP 8291|UDP 500
+প্রথমে কী যাচাই?|Link ও IP|Firmware বদল|সব reset|ISP বদল
+IP-MAC মিল দেখতে?|ARP table|Queue tree|PPP profile|Scheduler`.split('\n#\n');
+E3.forEach((b,i)=>T[i+8].m.push(...b.split('\n')));
+let A=null;
+const key=k=>`mt_set_${ME.id}_${k}`;
+function pickQ(k,old=[]){const all=T[k].m.map((_,i)=>i),fresh=mix(all.filter(i=>!old.includes(i))).slice(0,old.length?12:15),keep=mix(old).slice(0,15-fresh.length);const set=mix([...fresh,...keep]);localStorage[key(k)]=JSON.stringify(set);return set}
+function getQ(k){try{const a=JSON.parse(localStorage[key(k)]);if(a.length==15)return a}catch(e){}return pickQ(k,[])}
+function violate(){if(A===null)return;const k=A;A=null;localStorage.removeItem('mt_active');pickQ(k,getQ(k));quiz(k);$('#app').insertAdjacentHTML('afterbegin','<div class="c no"><b>নিয়ম ভাঙা হয়েছে (অন্য Tab/App বা minimize)। নতুন করে প্রশ্ন সাজানো হলো।</b></div>');scrollTo(0,0)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)violate()});addEventListener('blur',violate);
+addEventListener('keyup',e=>{if(e.key=='PrintScreen')violate()});
+function open(k){A=null;localStorage.removeItem('mt_active');document.querySelectorAll('nav button').forEach((b,i)=>b.className=i==k?'on':'');
+const steps=L[k]?L[k].split('\n'):T[k].n;
+$('#app').innerHTML=`<div class="c"><h2>${T[k].t}</h2>${steps.map((t,i)=>`<h3>ধাপ ${i+1}</h3><p>${t}</p>`).join('')}</div><button class="go" id="go">পড়া শেষ, MCQ শুরু করো</button>`;
+$('#go').onclick=()=>{quiz(k);scrollTo(0,0)}}
+function quiz(k){const x={...T[k],m:getQ(k).map(i=>T[k].m[i])};A=PHONE?k:null;if(A!==null)localStorage.mt_active=k;document.querySelectorAll('nav button').forEach((b,i)=>b.className=i==k?'on':'');
+document.documentElement.style.setProperty('--a',`hsl(${205+k*22} 70% 45%)`);$('#app').innerHTML=`<div class="c" style="border-top:5px solid var(--a)"><h2>${x.t}</h2><p>ভুল হলে আবার পড়তে উপরের topic বোতামে চাপো। এই পর্দা ছাড়লে প্রশ্ন বদলে যাবে।</p></div>
+<div class="c"><h3>MCQ</h3>${x.m.map((s,i)=>{const [q,...o]=s.split('|');return `<div class="q"><p><b>${i+1}. ${q}</b></p>${mix(o.map((t,j)=>[t,j])).map(([t,j])=>`<label><input type="radio" name="m${i}" value="${j}"> ${t}</label>`).join('')}</div>`}).join('')}</div>
+<div class="c"><h3>Fill in the gaps</h3>${x.f.map((s,i)=>`<p><b>${i+1}. ${s.split('|')[0]}</b><input type="text" class="f" autocomplete="off" autocapitalize="off"><small></small></p>`).join('')}</div>
+<div class="c"><h3>Drag and drop</h3><p>টেনে আনো, অথবা উত্তরে tap করে খালি ঘরে tap করো।</p><div id="bank">${mix(x.d.map(s=>s.split('=')[1])).map(v=>`<button class="chip" draggable="true">${v}</button>`).join('')}</div>${x.d.map(s=>`<div class="row"><b>${s.split('=')[0]}</b><button class="slot"></button></div>`).join('')}</div>
+<button class="go" id="chk">উত্তর যাচাই করো</button> <button id="re">আবার চেষ্টা</button><h2 id="sc"></h2>`;
+if(!PHONE){$('#app').querySelectorAll('.c:not(:first-child),#chk,#re').forEach(e=>e.remove());$('#app').insertAdjacentHTML('beforeend','<div class="c no"><b>প্রশ্নের উত্তর দিতে Mobile Phone থেকে খোলো।</b></div>');return}
+let sel=null;const bank=$('#bank');
+const pick=c=>{if(sel)sel.classList.remove('on');sel=c;if(c)c.classList.add('on')};
+const put=s=>{if(!sel)return;if(s.firstChild)bank.append(s.firstChild);s.append(sel);pick(null)};
+document.querySelectorAll('.chip').forEach(c=>{c.onclick=e=>{e.stopPropagation();if(c.parentNode!=bank&&!sel){bank.append(c);return}if(c.parentNode!=bank){put(c.parentNode);return}pick(c)};c.ondragstart=e=>{pick(c);e.dataTransfer.setData('text','x')}});
+document.querySelectorAll('.slot').forEach(s=>{s.onclick=()=>put(s);s.ondragover=e=>e.preventDefault();s.ondrop=e=>{e.preventDefault();put(s)}});
+$('#re').onclick=()=>{quiz(k);scrollTo(0,0)};
+$('#chk').onclick=()=>{A=null;localStorage.removeItem('mt_active');let n=0;
+document.querySelectorAll('.q').forEach(q=>q.querySelectorAll('input').forEach(r=>{const l=r.parentNode;l.className='';if(r.value=='0')l.className='ok';else if(r.checked)l.className='no';if(r.checked&&r.value=='0')n++}));
+document.querySelectorAll('.f').forEach((e,i)=>{const a=x.f[i].split('|')[1].split('/'),ok=a.includes(e.value.trim().toLowerCase());n+=ok;e.className='f '+(ok?'ok':'no');e.nextSibling.textContent=ok?'':'সঠিক: '+a[0]});
+document.querySelectorAll('.slot').forEach((s,i)=>{const a=x.d[i].split('=')[1],ok=s.textContent==a;n+=ok;s.className='slot '+(ok?'ok':'no');s.title=a;s.parentNode.querySelector('small')?.remove();if(!ok)s.insertAdjacentHTML('afterend',`<small>${a}</small>`)});
+$('#sc').textContent=`স্কোর: ${n}/${x.m.length+10}`+(n==x.m.length+10?' ✅ পরের topic খুলল':' · পরের topic-এর জন্য সব সঠিক লাগবে');if(n==x.m.length+10&&k==done){done++;save();menu()}}}
+const URL_="https://script.google.com/macros/s/AKfycbyPr2Y-3NWoD5k-EJiBP96lndi4pBe6Frajwt6ydVBkapFE5od7VTt7ozd-GB6F3XM/exec";
+const LATER=[];
+const PHONE=/Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent)&&!/^(Win|Mac|CrOS)/i.test(navigator.platform)&&navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;
+let ME=null,done=0;try{ME=JSON.parse(localStorage.mt_me)}catch(e){}
+function save(){try{localStorage.mt_me=JSON.stringify(ME);localStorage['mt_done_'+ME.id]=done}catch(e){}}
+function menu(){const n=$('nav');n.hidden=false;n.innerHTML='';[...T.map(x=>x.t),...LATER].forEach((t,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${t}`+(i>=T.length?' (আসছে)':i>done?' 🔒':'');b.disabled=i>=T.length||i>done;b.onclick=()=>open(i);n.append(b)})}
+function view(home){document.querySelector('header').hidden=home;$('#app').className=home?'home':''}
+function start(){view(false);try{done=+localStorage['mt_done_'+ME.id]||0}catch(e){}menu();open(Math.min(done,T.length-1))
+const b=document.createElement('button');b.textContent='Logout';b.onclick=()=>{ME=null;try{delete localStorage.mt_me}catch(e){}login()};$('nav').append(b)}
+function login(){view(true);$('nav').hidden=true;const all=[...T.map(x=>x.t),...LATER];
+$('#app').innerHTML=`<div class="hero"><p>IT Bangladesh</p><h1>MikroTik Course ও Exam</h1><p>Basic থেকে Intermediate, Interview প্রস্তুতি</p><ol>${all.map((t,i)=>`<li style="--n:${i}">${i+1} ${t}</li>`).join('')}</ol></div>
+<div class="c"><b>নির্দেশনা (ভালো করে পড়ো):</b><br>১. Topic-গুলো ক্রমানুসারে পড়বে।<br>২. প্রতি topic-এর সব উত্তর সঠিক না হলে পরেরটা খুলবে না।<br>৩. প্রশ্নের উত্তর শুধু Mobile Phone থেকে দেওয়া যাবে।<br>৪. Internet চালু রাখো।</div>
+<div class="c"><p><b>প্রথমবার হলে Register করো, পরে ID ও PIN দিয়ে Login করো।</b></p><input type="text" class="w" id="id" placeholder="Student ID"><input type="password" class="w" id="pin" inputmode="numeric" placeholder="PIN"><button class="go" data-a="login">Login করে শুরু করো</button><button id="rt">প্রথমবার? Register করো</button><div id="rg" hidden><input type="text" class="w" id="mob" placeholder="Mobile number"><input type="text" class="w" id="nm" placeholder="পূর্ণ নাম (Certificate-এ ছাপা হবে)"><input type="text" class="w" id="pl" placeholder="Institute/Company"><p>উপরের PIN ঘরে ৪–৬ সংখ্যার নতুন PIN দাও।</p><button class="go" data-a="register">Register করো</button></div><p id="msg"></p></div>`;
+$('#rt').onclick=()=>{$('#rg').hidden=false;$('#rt').hidden=$('[data-a=login]').hidden=true};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const id=$('#id').value.trim(),pin=$('#pin').value.trim();if(!id||!pin){$('#msg').textContent='ID ও PIN লেখো';return}$('#msg').textContent='অপেক্ষা করো…';
+try{const r=await(await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:b.dataset.a,id,pin,mobile:$('#mob').value,Name:$('#nm').value,Institute:$('#pl').value})})).json();
+if(!r.ok){$('#msg').textContent=r.msg;return}ME={id,name:r.name};save();start()}catch(e){$('#msg').textContent='Server-এ পৌঁছানো যায়নি।'}})}
+if(ME){start();const a=localStorage.mt_active;if(a!==undefined){A=+a;violate()}}else login();
+</script></body></html>
